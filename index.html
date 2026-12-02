@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>구구단</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --card-hover: #223044;
+      --text: #e8eef6;
+      --muted: #8b9bb4;
+      --accent: #5b8cff;
+      --accent-soft: rgba(91, 140, 255, 0.16);
+      --line: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(91, 140, 255, 0.18), transparent 55%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+    }
+
+    header p {
+      margin: 0 0 28px;
+      color: var(--muted);
+    }
+
+    .dans {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .dans button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .dans button:hover { background: var(--card-hover); }
+
+    .dans button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px 10px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .card ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .card li {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-top: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card li span:last-child {
+      font-weight: 650;
+    }
+
+    .card.highlight {
+      outline: 2px solid var(--accent);
+      background: linear-gradient(180deg, var(--accent-soft), var(--card) 40%);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>구구단</h1>
+      <p>단을 고르면 해당 구구단만 보여 줍니다.</p>
+    </header>
+    <div class="dans" id="dans" role="group" aria-label="단 선택"></div>
+    <section class="grid" id="grid" aria-live="polite"></section>
+  </main>
+  <script>
+    const dans = document.getElementById("dans");
+    const grid = document.getElementById("grid");
+    let selected = "all";
+
+    function row(dan, n) {
+      const li = document.createElement("li");
+      const expr = document.createElement("span");
+      const result = document.createElement("span");
+      expr.textContent = `${dan} × ${n}`;
+      result.textContent = String(dan * n);
+      li.append(expr, result);
+      return li;
+    }
+
+    function card(dan) {
+      const article = document.createElement("article");
+      article.className = "card";
+      if (selected !== "all" && Number(selected) === dan) {
+        article.classList.add("highlight");
+      }
+      const h2 = document.createElement("h2");
+      h2.textContent = `${dan}단`;
+      const ol = document.createElement("ol");
+      for (let n = 1; n <= 9; n += 1) ol.append(row(dan, n));
+      article.append(h2, ol);
+      return article;
+    }
+
+    function render() {
+      grid.replaceChildren();
+      const start = selected === "all" ? 2 : Number(selected);
+      const end = selected === "all" ? 9 : Number(selected);
+      for (let dan = start; dan <= end; dan += 1) grid.append(card(dan));
+    }
+
+    function select(value, button) {
+      selected = value;
+      for (const btn of dans.querySelectorAll("button")) {
+        btn.setAttribute("aria-pressed", btn === button ? "true" : "false");
+      }
+      render();
+    }
+
+    const all = document.createElement("button");
+    all.type = "button";
+    all.textContent = "전체";
+    all.setAttribute("aria-pressed", "true");
+    all.addEventListener("click", () => select("all", all));
+    dans.append(all);
+
+    for (let dan = 2; dan <= 9; dan += 1) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${dan}단`;
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => select(String(dan), button));
+      dans.append(button);
+    }
+
+    render();
+  </script>
+</body>
+</html>
